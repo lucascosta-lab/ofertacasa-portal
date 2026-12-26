@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OfertaCasa AI · Ofertas de Móveis e Eletrodomésticos com histórico de preço</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap topo-inner">
+      <a href="#/" class="marca" id="site-brand">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect width="28" height="28" fill="#FFD60A" stroke="#111111" stroke-width="2"/>
+          <polyline points="4,20 10,20 10,13 17,13 17,7 24,7" fill="none" stroke="#111111" stroke-width="2.5"/>
+          <rect x="20" y="5" width="4" height="4" fill="#D7263D"/>
+        </svg>
+        <span id="brand-name">OfertaCasa AI</span>
+        <span class="marca-badge">Casa &amp; Eletro</span>
+      </a>
+      <nav class="nav-principal" aria-label="Principal">
+        <a href="#/mobiliar-casa" class="nav-link" data-nav="casa">Mobiliar Casa</a>
+        <a href="#/" class="nav-link ativo" data-nav="ofertas">Ofertas</a>
+        <a href="#/admin" class="nav-link" data-nav="admin">Configurar Tags</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="app"></div>
+
+  <footer class="rodape">
+    <div class="wrap rodape-inner">
+      <div>
+        <strong>Transparência de afiliado:</strong>
+        Como associado da Amazon e afiliado do Mercado Livre, este portal ganha com compras qualificadas realizadas através dos links exibidos.
+        Os preços e estoques podem variar na loja de destino.
+      </div>
+      <div>
+        Amazon: <strong id="footer-tag">costalucas-20</strong> · ML: <strong id="footer-ml-tag">costalucas</strong> · <a href="#/admin" style="text-decoration:underline;">Admin / Config</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

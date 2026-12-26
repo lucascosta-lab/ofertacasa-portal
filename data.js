@@ -1,0 +1,277 @@
+/**
+ * Catálogo inicial de Móveis e Eletrodomésticos com fotos reais da Amazon Brasil.
+ */
+window.PORTAL_CATALOG = [
+  {
+    id: 201,
+    slug: "geladeira-electrolux-frost-free-320l-duplex-tf38",
+    title: "Geladeira Electrolux Frost Free 320L Duplex Branca (TF38) 127V",
+    store: "amazon",
+    category: "Geladeiras",
+    categorySlug: "geladeiras",
+    asin: "B0FVMH1K2Y",
+    price: 2399.10,
+    imageUrl: "https://m.media-amazon.com/images/I/319xY36QjcL._AC_UL320_.jpg",
+    rating: 96,
+    sold: 840,
+    addedAt: "2026-12-25",
+    collectedAt: "25/12, 15:30",
+    featured: true,
+    specs: { voltage: "127V" },
+    history: [
+      { date: "2026-11-26", label: "26 de nov.", price: 2899.00 },
+      { date: "2026-12-03", label: "03 de dez.", price: 2749.00 },
+      { date: "2026-12-10", label: "10 de dez.", price: 2599.00 },
+      { date: "2026-12-18", label: "18 de dez.", price: 2499.00 },
+      { date: "2026-12-25", label: "25 de dez.", price: 2399.10 }
+    ]
+  },
+  {
+    id: 202,
+    slug: "maquina-de-lavar-electrolux-11kg-essential-care-les11",
+    title: "Máquina de Lavar Electrolux 11kg Branca Essential Care (LES11) - 127V",
+    store: "amazon",
+    category: "Lavanderia",
+    categorySlug: "lavanderia",
+    asin: "B084R94R4S",
+    price: 1549.10,
+    imageUrl: "https://m.media-amazon.com/images/I/41+50Z4TgEL._AC_UL320_.jpg",
+    rating: 97,
+    sold: 1320,
+    addedAt: "2026-12-25",
+    collectedAt: "25/12, 15:30",
+    featured: true,
+    specs: { voltage: "127V" },
+    history: [
+      { date: "2026-11-25", label: "25 de nov.", price: 1899.00 },
+      { date: "2026-12-04", label: "04 de dez.", price: 1799.00 },
+      { date: "2026-12-12", label: "12 de dez.", price: 1689.00 },
+      { date: "2026-12-19", label: "19 de dez.", price: 1599.00 },
+      { date: "2026-12-25", label: "25 de dez.", price: 1549.10 }
+    ]
+  },
+  {
+    id: 203,
+    slug: "sofa-3-lugares-retratil-reclinavel-veludo-kratos",
+    title: "SMP - Sofá 3 Lugares Retrátil Reclinável Veludo Kratos",
+    store: "amazon",
+    category: "Sala de Estar",
+    categorySlug: "sala",
+    asin: "B0HBDS8WHD",
+    price: 1484.90,
+    imageUrl: "https://m.media-amazon.com/images/I/61ehOHAdmHL._AC_UL320_.jpg",
+    rating: 94,
+    sold: 410,
+    addedAt: "2026-12-25",
+    collectedAt: "25/12, 15:30",
+    featured: true,
+    specs: {},
+    history: [
+      { date: "2026-11-27", label: "27 de nov.", price: 1890.00 },
+      { date: "2026-12-05", label: "05 de dez.", price: 1749.00 },
+      { date: "2026-12-14", label: "14 de dez.", price: 1599.00 },
+      { date: "2026-12-25", label: "25 de dez.", price: 1484.90 }
+    ]
+  },
+  {
+    id: 204,
+    slug: "fogao-esmaltec-4-bocas-mesa-inox-ideal-pop",
+    title: "Fogão a Gás Mesa Inox e Forno 50L Limpa Fácil Esmaltec 4 Bocas Preto",
+    store: "amazon",
+    category: "Fogões",
+    categorySlug: "fogoes",
+    asin: "B0DJN6Y9DZ",
+    price: 555.75,
+    imageUrl: "https://m.media-amazon.com/images/I/411z9jgotfL._AC_UL320_.jpg",
+    rating: 95,
+    sold: 960,
+    addedAt: "2026-12-24",
+    collectedAt: "25/12, 15:30",
+    featured: true,
+    specs: {},
+    history: [
+      { date: "2026-11-26", label: "26 de nov.", price: 699.00 },
+      { date: "2026-12-06", label: "06 de dez.", price: 649.00 },
+      { date: "2026-12-15", label: "15 de dez.", price: 599.00 },
+      { date: "2026-12-25", label: "25 de dez.", price: 555.75 }
+    ]
+  },
+  {
+    id: 205,
+    slug: "air-fryer-oven-philco-12l-1800w-4-em-1",
+    title: "Air Fryer Oven Philco 12L 1800W 4 em 1 PFR2200P 127V",
+    store: "amazon",
+    category: "Eletroportáteis",
+    categorySlug: "eletroportateis",
+    asin: "B08R93TVRG",
+    price: 419.00,
+    imageUrl: "https://m.media-amazon.com/images/I/612gXC9waVL._AC_UL320_.jpg",
+    rating: 97,
+    sold: 2150,
+    addedAt: "2026-12-25",
+    collectedAt: "25/12, 15:30",
+    featured: true,
+    specs: { voltage: "127V" },
+    history: [
+      { date: "2026-11-25", label: "25 de nov.", price: 569.90 },
+      { date: "2026-12-04", label: "04 de dez.", price: 519.00 },
+      { date: "2026-12-13", label: "13 de dez.", price: 459.00 },
+      { date: "2026-12-25", label: "25 de dez.", price: 419.00 }
+    ]
+  },
+  {
+    id: 206,
+    slug: "micro-ondas-mondial-preto-1200w-220v",
+    title: "MONDIAL Micro-Ondas Preto 1200W 220V - MO-01-21-B",
+    store: "amazon",
+    category: "Micro-ondas",
+    categorySlug: "micro-ondas",
+    asin: "B09NHW7BMR",
+    price: 369.12,
+    imageUrl: "https://m.media-amazon.com/images/I/81404mzgwXL._AC_UL320_.jpg",
+    rating: 96,
+    sold: 1480,
+    addedAt: "2026-12-23",
+    collectedAt: "25/12, 15:30",
+    featured: true,
+    specs: { voltage: "220V" },
+    history: [
+      { date: "2026-11-28", label: "28 de nov.", price: 479.00 },
+      { date: "2026-12-07", label: "07 de dez.", price: 439.00 },
+      { date: "2026-12-16", label: "16 de dez.", price: 399.00 },
+      { date: "2026-12-25", label: "25 de dez.", price: 369.12 }
+    ]
+  },
+  {
+    id: 207,
+    slug: "armario-torre-quente-ravena-micro-ondas-forno",
+    title: "Armário Torre Quente Ravena p/ Micro-ondas e Forno - 2 Portas Branco",
+    store: "amazon",
+    category: "Móveis de Cozinha",
+    categorySlug: "cozinha",
+    asin: "B0HF915ZNR",
+    price: 214.69,
+    imageUrl: "https://m.media-amazon.com/images/I/612ApyWAnAL._AC_UL320_.jpg",
+    rating: 93,
+    sold: 520,
+    addedAt: "2026-12-22",
+    collectedAt: "25/12, 15:30",
+    featured: false,
+    specs: {},
+    history: [
+      { date: "2026-11-26", label: "26 de nov.", price: 289.90 },
+      { date: "2026-12-08", label: "08 de dez.", price: 249.90 },
+      { date: "2026-12-25", label: "25 de dez.", price: 214.69 }
+    ]
+  },
+  {
+    id: 208,
+    slug: "armario-multiuso-lisboa-microondas-forno-cedro",
+    title: "Armário Multiuso Lisboa para Microondas e Forno Cedro/Off",
+    store: "amazon",
+    category: "Móveis de Cozinha",
+    categorySlug: "cozinha",
+    asin: "B0HC4LQFSR",
+    price: 214.69,
+    imageUrl: "https://m.media-amazon.com/images/I/61fuDjLZqPL._AC_UL320_.jpg",
+    rating: 92,
+    sold: 380,
+    addedAt: "2026-12-21",
+    collectedAt: "25/12, 15:30",
+    featured: false,
+    specs: {},
+    history: [
+      { date: "2026-11-27", label: "27 de nov.", price: 279.00 },
+      { date: "2026-12-09", label: "09 de dez.", price: 245.00 },
+      { date: "2026-12-25", label: "25 de dez.", price: 214.69 }
+    ]
+  },
+  {
+    id: 209,
+    slug: "armario-balcao-multiuso-organizador-fruteira-rodinhas",
+    title: "Armário Balcão Multiuso Organizador 2 Portas com Fruteira e Rodinhas",
+    store: "amazon",
+    category: "Móveis de Cozinha",
+    categorySlug: "cozinha",
+    asin: "B0HMJMDXV7",
+    price: 252.60,
+    imageUrl: "https://m.media-amazon.com/images/I/61YXobO1n9L._AC_UL320_.jpg",
+    rating: 94,
+    sold: 610,
+    addedAt: "2026-12-20",
+    collectedAt: "25/12, 15:30",
+    featured: false,
+    specs: {},
+    history: [
+      { date: "2026-11-29", label: "29 de nov.", price: 319.90 },
+      { date: "2026-12-10", label: "10 de dez.", price: 279.00 },
+      { date: "2026-12-25", label: "25 de dez.", price: 252.60 }
+    ]
+  },
+  {
+    id: 210,
+    slug: "estante-cozinha-multiuso-rodinhas-micro-ondas",
+    title: "Estante de Cozinha Multiuso com Rodinhas para Micro-ondas",
+    store: "amazon",
+    category: "Móveis de Cozinha",
+    categorySlug: "cozinha",
+    asin: "B0HQ47XBR3",
+    price: 560.12,
+    imageUrl: "https://m.media-amazon.com/images/I/5186HglnAIL._AC_UL320_.jpg",
+    rating: 95,
+    sold: 290,
+    addedAt: "2026-12-19",
+    collectedAt: "25/12, 15:30",
+    featured: false,
+    specs: {},
+    history: [
+      { date: "2026-11-25", label: "25 de nov.", price: 689.00 },
+      { date: "2026-12-08", label: "08 de dez.", price: 619.00 },
+      { date: "2026-12-25", label: "25 de dez.", price: 560.12 }
+    ]
+  },
+  {
+    id: 211,
+    slug: "carrinho-armazenamento-cozinha-6-niveis-metal",
+    title: "Carrinho de Armazenamento de Cozinha com Rodinhas 6 Níveis de Metal",
+    store: "amazon",
+    category: "Organização",
+    categorySlug: "organizacao",
+    asin: "B0GHF59CVL",
+    price: 113.05,
+    imageUrl: "https://m.media-amazon.com/images/I/61F3pkYMMtL._AC_UL320_.jpg",
+    rating: 93,
+    sold: 740,
+    addedAt: "2026-12-22",
+    collectedAt: "25/12, 15:30",
+    featured: false,
+    specs: {},
+    history: [
+      { date: "2026-11-28", label: "28 de nov.", price: 149.90 },
+      { date: "2026-12-11", label: "11 de dez.", price: 129.90 },
+      { date: "2026-12-25", label: "25 de dez.", price: 113.05 }
+    ]
+  },
+  {
+    id: 212,
+    slug: "suporte-movel-ajustavel-rodinhas-geladeira-fogao-maquina",
+    title: "Suporte Móvel Ajustável com Rodinhas para Geladeira, Fogão e Máquina de Lavar",
+    store: "amazon",
+    category: "Organização",
+    categorySlug: "organizacao",
+    asin: "B0GYK4TP48",
+    price: 63.55,
+    imageUrl: "https://m.media-amazon.com/images/I/61lewq-Cg7L._AC_UL320_.jpg",
+    rating: 95,
+    sold: 1890,
+    addedAt: "2026-12-24",
+    collectedAt: "25/12, 15:30",
+    featured: false,
+    specs: {},
+    history: [
+      { date: "2026-11-26", label: "26 de nov.", price: 89.90 },
+      { date: "2026-12-09", label: "09 de dez.", price: 74.90 },
+      { date: "2026-12-25", label: "25 de dez.", price: 63.55 }
+    ]
+  }
+];
