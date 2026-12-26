@@ -1,14 +1,14 @@
 /**
- * Configuração central do Portal de Ofertas (Afiliado Amazon + Mercado Livre).
- * Foco: Móveis, Eletrodomésticos e Casa.
+ * Configuração central do portal Casa & Achados.
+ * Foco: Móveis, Eletrodomésticos e Decoração (Amazon + Mercado Livre).
  */
 window.PORTAL_CONFIG = {
-  siteName: "OfertaCasa AI",
-  tagline: "Ofertas de móveis e eletrodomésticos, conferidas no histórico de preços.",
+  siteName: "Casa & Achados",
+  tagline: "Sua casa mais bonita, pagando o preço justo.",
   amazonDomain: "https://www.amazon.com.br",
-  amazonTag: "costalucas-20", // Tag de Associado da Amazon Brasil
-  mlEtiqueta: "costalucas", // Etiqueta (matt_word) do Mercado Livre Afiliados
-  mlTool: "", // Código matt_tool (opcional para /sec/, recomendado para URLs dinâmicas)
+  amazonTag: "costalucas-20",
+  mlEtiqueta: "costalucas",
+  mlTool: "",
   itemsPerPage: 12,
   storageKeyConfig: "ofertas_portal_config_v1",
   storageKeyCustomProducts: "ofertas_portal_custom_products_v1",
