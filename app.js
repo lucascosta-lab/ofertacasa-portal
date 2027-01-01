@@ -14,8 +14,10 @@
     category: "todas",
     sort: "desconto",
     page: 1,
-    heroIndex: 0
+    heroIndex: 0,
+    searching: false
   };
+  let searchTimer = null;
 
   function applyTheme(theme) {
     const isDark = theme === "dark";
@@ -128,7 +130,7 @@
               type="search"
               name="q"
               value="${escapeHtml(state.query)}"
-              placeholder="Busque móveis, eletrodomésticos ou qualquer item para sua casa..."
+              placeholder="Pesquise qualquer coisa. Qualquer coisa mesmo!"
             >
             <button type="submit" class="btn">Buscar</button>
           </form>
@@ -158,7 +160,7 @@
                 type="search"
                 name="q"
                 value="${escapeHtml(state.query)}"
-                placeholder="O que você procura? Ex: geladeira, cama box, sofá, air fryer..."
+                placeholder="Pesquise qualquer coisa. Qualquer coisa mesmo!"
               >
               <button type="submit" class="btn btn-deal">Buscar oferta</button>
             </form>
@@ -211,7 +213,7 @@
     `;
   }
 
-  function renderUniversalFallback(query, hasLocalMatches) {
+  function renderUniversalFallback(query) {
     const cleanQ = query.trim();
     if (!cleanQ) return "";
     const departments = [
@@ -226,12 +228,9 @@
       <section class="parceiros" id="parceiros">
         <div class="parceiros-header">
           <div>
-            <h2>${hasLocalMatches
-              ? `Quer ver mais opções de "${escapeHtml(cleanQ)}"?`
-              : `Não encontramos "${escapeHtml(cleanQ)}" no catálogo monitorado.`
-            }</h2>
+            <h2>Ofertas selecionadas para você</h2>
             <p>
-              Pesquise e compre qualquer item diretamente nas lojas oficiais com segurança e entrega garantida.
+              O Casa &amp; Achados separou as melhores promoções de "${escapeHtml(cleanQ)}".
             </p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
@@ -241,7 +240,7 @@
               rel="sponsored nofollow noopener"
               class="btn btn-deal"
             >
-              Ver "${escapeHtml(cleanQ)}" na Amazon →
+              Clique aqui para ver as melhores promoções na Amazon →
             </a>
             <a
               href="${window.PortalLinks.mlSearchUrl(cleanQ)}"
@@ -249,7 +248,7 @@
               rel="sponsored nofollow noopener"
               class="btn"
             >
-              Ver "${escapeHtml(cleanQ)}" no Mercado Livre →
+              Clique aqui para ver as melhores promoções no Mercado Livre →
             </a>
           </div>
         </div>
@@ -319,11 +318,30 @@
     }
     document.querySelectorAll(".sugestao-chip[data-chip]").forEach((chip) => {
       chip.addEventListener("click", () => {
-        state.query = chip.getAttribute("data-chip");
-        state.page = 1;
-        renderHome();
+        triggerSearch(chip.getAttribute("data-chip"));
       });
     });
+  }
+
+  function triggerSearch(term) {
+    if (searchTimer) clearTimeout(searchTimer);
+    state.query = String(term || "").trim();
+    state.page = 1;
+    if (!state.query) {
+      state.searching = false;
+      renderHome();
+      return;
+    }
+    state.searching = true;
+    if (location.hash !== "#/" && location.hash !== "") {
+      location.hash = "#/";
+    } else {
+      renderHome();
+    }
+    searchTimer = setTimeout(() => {
+      state.searching = false;
+      renderHome();
+    }, 2000);
   }
 
   function bindSearchForm() {
@@ -333,13 +351,7 @@
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      state.query = input.value.trim();
-      state.page = 1;
-      if (location.hash !== "#/" && location.hash !== "") {
-        location.hash = "#/";
-      } else {
-        renderHome();
-      }
+      triggerSearch(input.value);
     });
   }
 
@@ -406,42 +418,52 @@
       ${isSearch ? renderCompactSearch() : renderEditorialHero(allProducts)}
       <main class="main-area">
         <div class="wrap">
-          <div class="section-header">
-            <div>
-              <h2>${isSearch ? `Resultados para "${escapeHtml(state.query)}"` : "Vitrine de descontos reais"}</h2>
-              <p class="sub-contador">
-                ${isSearch
-                  ? `${filtered.length} oferta(s) no catálogo · <a href="#/" id="limpar-busca" style="color:var(--deal);font-weight:700;">Limpar busca</a>`
-                  : `Monitorando ${allProducts.length} produtos com histórico de preços verificado.`
-                }
-              </p>
+          ${state.searching ? `
+            <div class="busca-loading" role="status" aria-live="polite">
+              <div class="busca-spinner" aria-hidden="true"></div>
+              <h2 style="font-family:var(--font-serif);margin:0;">Estamos procurando as melhores ofertas para você...</h2>
+              <p class="sub-contador">Separando promoções para "${escapeHtml(state.query)}"</p>
             </div>
-          </div>
-
-          <div class="categorias">${categoriesHtml}</div>
-
-          <div class="barra-ordem">
-            <span>Exibindo <strong>${pageItems.length}</strong> de <strong>${filtered.length}</strong> ofertas</span>
-            <div>
-              <label for="ordem-s" style="font-weight:600;margin-right:8px;">Ordenar por:</label>
-              <select id="ordem-s" class="ordem-select">
-                <option value="desconto" ${state.sort === "desconto" ? "selected" : ""}>Maior % abaixo da média</option>
-                <option value="vendidos" ${state.sort === "vendidos" ? "selected" : ""}>Mais procurados</option>
-                <option value="menor" ${state.sort === "menor" ? "selected" : ""}>Menor preço</option>
-                <option value="maior" ${state.sort === "maior" ? "selected" : ""}>Maior preço</option>
-                <option value="recentes" ${state.sort === "recentes" ? "selected" : ""}>Mais recentes</option>
-              </select>
+          ` : `
+            <div class="section-header">
+              <div>
+                <h2>${isSearch ? `Seleção para "${escapeHtml(state.query)}"` : "Vitrine de descontos reais"}</h2>
+                <p class="sub-contador">
+                  ${isSearch
+                    ? `Curadoria Casa &amp; Achados pronta · <a href="#/" id="limpar-busca" style="color:var(--deal);font-weight:700;">Limpar busca</a>`
+                    : `Monitorando ${allProducts.length} produtos com histórico de preços verificado.`
+                  }
+                </p>
+              </div>
             </div>
-          </div>
 
-          ${pageItems.length
-            ? `<div class="grade-ofertas">${pageItems.map(renderCard).join("")}</div>`
-            : ""
-          }
+            ${!isSearch || pageItems.length ? `
+              <div class="categorias">${categoriesHtml}</div>
 
-          ${paginationHtml}
+              <div class="barra-ordem">
+                <span>Exibindo <strong>${pageItems.length}</strong> de <strong>${filtered.length}</strong> ofertas</span>
+                <div>
+                  <label for="ordem-s" style="font-weight:600;margin-right:8px;">Ordenar por:</label>
+                  <select id="ordem-s" class="ordem-select">
+                    <option value="desconto" ${state.sort === "desconto" ? "selected" : ""}>Maior % abaixo da média</option>
+                    <option value="vendidos" ${state.sort === "vendidos" ? "selected" : ""}>Mais procurados</option>
+                    <option value="menor" ${state.sort === "menor" ? "selected" : ""}>Menor preço</option>
+                    <option value="maior" ${state.sort === "maior" ? "selected" : ""}>Maior preço</option>
+                    <option value="recentes" ${state.sort === "recentes" ? "selected" : ""}>Mais recentes</option>
+                  </select>
+                </div>
+              </div>
+            ` : ""}
 
-          ${isSearch ? renderUniversalFallback(state.query, pageItems.length > 0) : ""}
+            ${pageItems.length
+              ? `<div class="grade-ofertas">${pageItems.map(renderCard).join("")}</div>`
+              : ""
+            }
+
+            ${paginationHtml}
+
+            ${isSearch ? renderUniversalFallback(state.query) : ""}
+          `}
         </div>
       </main>
     `;
