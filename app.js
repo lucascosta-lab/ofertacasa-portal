@@ -3,8 +3,11 @@
 
   const $app = document.getElementById("app");
   const $brandName = document.getElementById("brand-name");
-  const $footerTag = document.getElementById("footer-tag");
-  const $footerMlTag = document.getElementById("footer-ml-tag");
+  const $themeToggle = document.getElementById("theme-toggle");
+  const $themeIcon = document.getElementById("theme-icon");
+  const $themeLabel = document.getElementById("theme-label");
+
+  const THEME_KEY = "casa_achados_theme_v1";
 
   const state = {
     query: "",
@@ -13,6 +16,31 @@
     page: 1,
     heroIndex: 0
   };
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    if ($themeIcon) $themeIcon.textContent = isDark ? "☀" : "☾";
+    if ($themeLabel) $themeLabel.textContent = isDark ? "Claro" : "Escuro";
+  }
+
+  function initTheme() {
+    let saved = "light";
+    try {
+      saved = localStorage.getItem(THEME_KEY) || "light";
+    } catch (_) {}
+    applyTheme(saved);
+    if ($themeToggle) {
+      $themeToggle.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (_) {}
+      });
+    }
+  }
 
   function escapeHtml(str) {
     return String(str || "")
@@ -31,11 +59,7 @@
   }
 
   function getAllProducts() {
-    let custom = [];
-    try {
-      custom = JSON.parse(localStorage.getItem(window.PORTAL_CONFIG.storageKeyCustomProducts) || "[]");
-    } catch (_) {}
-    return [...custom, ...window.PORTAL_CATALOG];
+    return [...window.PORTAL_CATALOG];
   }
 
   function computePriceStats(product) {
@@ -46,6 +70,7 @@
     const min = Math.min(...prices, current);
     const max = Math.max(...prices, current);
     const avg = prices.reduce((a, b) => a + b, 0) / prices.length;
+    const savings = Math.max(0, avg - current);
     const pctBelowAvg = avg > 0 ? Math.round(((avg - current) / avg) * 100) : 0;
     const span = max - min;
     const avgPosPct = span > 0 ? Math.min(96, Math.max(4, ((avg - min) / span) * 100)) : 50;
@@ -56,6 +81,7 @@
       min,
       max,
       avg,
+      savings,
       pctBelowAvg,
       avgPosPct: avgPosPct.toFixed(1),
       todayPosPct: todayPosPct.toFixed(1),
@@ -68,26 +94,22 @@
     if (product.imageUrl) {
       return `<img src="${escapeHtml(product.imageUrl)}" alt="${escapeHtml(product.title)}" referrerpolicy="no-referrer" loading="lazy">`;
     }
-    return `<svg viewBox="0 0 120 120" width="96" height="96" aria-label="${escapeHtml(product.title)}"><rect x="16" y="16" width="88" height="88" rx="18" fill="#F2ECE1" stroke="#D5CBB8" stroke-width="2"/><path d="M34 62l26-22 26 22v24H34V62z" fill="#C45C3E" opacity="0.85"/></svg>`;
+    return `<svg viewBox="0 0 120 120" width="96" height="96" aria-label="${escapeHtml(product.title)}"><rect x="16" y="16" width="88" height="88" rx="12" fill="#EFEFE9" stroke="#CECEC6" stroke-width="2"/><path d="M34 62l26-22 26 22v24H34V62z" fill="#C83E2B" opacity="0.85"/></svg>`;
   }
 
   function renderSelos(stats) {
     const parts = [];
     if (stats.pctBelowAvg > 0) {
-      parts.push(`<span class="selo neutro">-${stats.pctBelowAvg}% vs. média</span>`);
+      parts.push(`<span class="selo-pct">${stats.pctBelowAvg}% abaixo da média</span>`);
     }
     if (stats.isLowest) {
-      parts.push(`<span class="selo">Menor preço em ${stats.daysCount} dias</span>`);
+      parts.push(`<span class="selo-min">Menor preço em ${stats.daysCount} dias</span>`);
     }
     return parts.length ? `<div class="selos">${parts.join("")}</div>` : "";
   }
 
   function renderHeaderMeta() {
     $brandName.textContent = window.PortalLinks.getSiteName();
-    $footerTag.textContent = window.PortalLinks.getTag();
-    if ($footerMlTag) {
-      $footerMlTag.textContent = window.PortalLinks.getMlEtiqueta() || "não configurada";
-    }
   }
 
   function setActiveNav(key) {
@@ -100,7 +122,7 @@
     return `
       <section class="busca-strip">
         <div class="wrap">
-          <form class="busca-pill" id="form-busca">
+          <form class="busca-bar" id="form-busca">
             <input
               id="busca-q"
               type="search"
@@ -122,15 +144,15 @@
     const chips = ["Geladeira", "Sofá", "Air Fryer", "Fogão", "Máquina de Lavar"];
 
     return `
-      <section class="hero-editorial">
+      <section class="hero-vitrine">
         <div class="wrap hero-grid">
           <div>
-            <div class="hero-eyebrow">Curadoria Casa &amp; Eletro · Amazon e Mercado Livre</div>
+            <div class="hero-eyebrow">Monitoramento de Preços · Casa &amp; Eletro</div>
             <h1 class="hero-headline">${escapeHtml(window.PORTAL_CONFIG.tagline)}</h1>
             <p class="hero-sub">
-              Compare o valor de hoje com o histórico real de preços em móveis e eletrodomésticos — ou pesquise qualquer item para sua casa.
+              Veja exatamente quantos % cada oferta está abaixo da média do mercado — e pesquise qualquer produto para sua casa direto nas lojas oficiais.
             </p>
-            <form class="busca-pill" id="form-busca">
+            <form class="busca-bar" id="form-busca">
               <input
                 id="busca-q"
                 type="search"
@@ -138,10 +160,10 @@
                 value="${escapeHtml(state.query)}"
                 placeholder="O que você procura? Ex: geladeira, cama box, sofá, air fryer..."
               >
-              <button type="submit" class="btn">Pesquisar</button>
+              <button type="submit" class="btn btn-deal">Buscar oferta</button>
             </form>
             <div class="busca-sugestoes">
-              <span>Mais buscados:</span>
+              <span>Em alta:</span>
               ${chips.map((c) => `
                 <button type="button" class="sugestao-chip" data-chip="${escapeHtml(c)}">${escapeHtml(c)}</button>
               `).join("")}
@@ -149,31 +171,38 @@
           </div>
 
           ${current ? `
-            <aside class="hero-destaque" aria-label="Achado em destaque">
+            <aside class="hero-destaque" aria-label="Oferta em destaque">
               <div class="hero-destaque-top">
-                <span class="hero-destaque-tag">Achado do dia · ${stats.pctBelowAvg > 0 ? `-${stats.pctBelowAvg}%` : "Oferta"}</span>
+                <span class="hero-destaque-badge">
+                  ${stats.pctBelowAvg > 0 ? `${stats.pctBelowAvg}% abaixo da média` : "Oferta verificada"}
+                </span>
                 <div class="hero-nav-btns">
                   <button type="button" class="icon-btn" id="hero-prev" aria-label="Anterior">←</button>
                   <button type="button" class="icon-btn" id="hero-next" aria-label="Próximo">→</button>
                 </div>
               </div>
-              <a href="#/p/${current.id}-${escapeHtml(current.slug)}" class="hero-destaque-img">
-                ${renderProductMedia(current)}
-              </a>
-              <h2 class="hero-destaque-titulo">
-                <a href="#/p/${current.id}-${escapeHtml(current.slug)}">${escapeHtml(current.title)}</a>
-              </h2>
-              <div class="hero-destaque-preco-row">
-                <span class="oferta-preco">${formatBRL(current.price)}</span>
-                ${stats.avg > current.price ? `<span class="oferta-preco-antigo">${formatBRL(stats.avg)}</span>` : ""}
-              </div>
-              <div style="display:flex;gap:8px;">
-                <a href="${window.PortalLinks.buyUrl(current)}" target="_blank" rel="sponsored nofollow noopener" class="btn" style="flex:1;">
-                  Ver na loja ↗
+              <div class="hero-destaque-body">
+                <a href="#/p/${current.id}-${escapeHtml(current.slug)}" class="hero-destaque-img">
+                  ${renderProductMedia(current)}
                 </a>
-                <a href="#/p/${current.id}-${escapeHtml(current.slug)}" class="btn btn-outline">
-                  Histórico
-                </a>
+                <div>
+                  <h2 class="hero-destaque-titulo">
+                    <a href="#/p/${current.id}-${escapeHtml(current.slug)}">${escapeHtml(current.title)}</a>
+                  </h2>
+                  <div class="oferta-precos">
+                    <span class="oferta-preco">${formatBRL(current.price)}</span>
+                    ${stats.avg > current.price ? `<span class="oferta-preco-antigo">${formatBRL(stats.avg)}</span>` : ""}
+                  </div>
+                  ${stats.savings > 0 ? `<div class="economia-linha">Economia de ${formatBRL(stats.savings)}</div>` : ""}
+                  <div style="display:flex;gap:8px;margin-top:8px;">
+                    <a href="${window.PortalLinks.buyUrl(current)}" target="_blank" rel="sponsored nofollow noopener" class="btn btn-deal" style="flex:1;">
+                      Comprar ↗
+                    </a>
+                    <a href="#/p/${current.id}-${escapeHtml(current.slug)}" class="btn btn-outline">
+                      Histórico
+                    </a>
+                  </div>
+                </div>
               </div>
             </aside>
           ` : ""}
@@ -198,11 +227,11 @@
         <div class="parceiros-header">
           <div>
             <h2>${hasLocalMatches
-              ? `Quer explorar mais opções de "${escapeHtml(cleanQ)}"?`
-              : `Não encontramos "${escapeHtml(cleanQ)}" no garimpo de hoje.`
+              ? `Quer ver mais opções de "${escapeHtml(cleanQ)}"?`
+              : `Não encontramos "${escapeHtml(cleanQ)}" no catálogo monitorado.`
             }</h2>
             <p>
-              Preparamos sua busca direta nas lojas parceiras. Comprando por aqui, você apoia nossa curadoria sem pagar nada a mais por isso.
+              Pesquise e compre qualquer item diretamente nas lojas oficiais com segurança e entrega garantida.
             </p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
@@ -210,7 +239,7 @@
               href="${window.PortalLinks.searchUrl(cleanQ)}"
               target="_blank"
               rel="sponsored nofollow noopener"
-              class="btn"
+              class="btn btn-deal"
             >
               Ver "${escapeHtml(cleanQ)}" na Amazon →
             </a>
@@ -218,7 +247,7 @@
               href="${window.PortalLinks.mlSearchUrl(cleanQ)}"
               target="_blank"
               rel="sponsored nofollow noopener"
-              class="btn btn-dark"
+              class="btn"
             >
               Ver "${escapeHtml(cleanQ)}" no Mercado Livre →
             </a>
@@ -258,9 +287,10 @@
             <span class="oferta-preco">${formatBRL(p.price)}</span>
             ${stats.avg > p.price ? `<span class="oferta-preco-antigo">${formatBRL(stats.avg)}</span>` : ""}
           </div>
+          ${stats.savings > 0 ? `<div class="economia-linha">Economia de ${formatBRL(stats.savings)}</div>` : ""}
           <div class="oferta-meta">★ ${p.rating}% aprovação · ${p.sold} pedidos</div>
           <div class="oferta-rodape">
-            <a href="${window.PortalLinks.buyUrl(p)}" target="_blank" rel="sponsored nofollow noopener" class="btn">
+            <a href="${window.PortalLinks.buyUrl(p)}" target="_blank" rel="sponsored nofollow noopener" class="btn btn-deal">
               Ver oferta ↗
             </a>
             <a href="#/p/${p.id}-${escapeHtml(p.slug)}" class="btn btn-outline" title="Histórico de preço">
@@ -378,11 +408,11 @@
         <div class="wrap">
           <div class="section-header">
             <div>
-              <h2>${isSearch ? `Resultados para "${escapeHtml(state.query)}"` : "Garimpo da semana"}</h2>
+              <h2>${isSearch ? `Resultados para "${escapeHtml(state.query)}"` : "Vitrine de descontos reais"}</h2>
               <p class="sub-contador">
                 ${isSearch
-                  ? `${filtered.length} oferta(s) encontrada(s) no catálogo · <a href="#/" id="limpar-busca" style="color:var(--accent);font-weight:700;">Limpar busca</a>`
-                  : `Acompanhamos ${allProducts.length} itens selecionados com histórico real de preços.`
+                  ? `${filtered.length} oferta(s) no catálogo · <a href="#/" id="limpar-busca" style="color:var(--deal);font-weight:700;">Limpar busca</a>`
+                  : `Monitorando ${allProducts.length} produtos com histórico de preços verificado.`
                 }
               </p>
             </div>
@@ -395,7 +425,7 @@
             <div>
               <label for="ordem-s" style="font-weight:600;margin-right:8px;">Ordenar por:</label>
               <select id="ordem-s" class="ordem-select">
-                <option value="desconto" ${state.sort === "desconto" ? "selected" : ""}>Maior desconto vs. média</option>
+                <option value="desconto" ${state.sort === "desconto" ? "selected" : ""}>Maior % abaixo da média</option>
                 <option value="vendidos" ${state.sort === "vendidos" ? "selected" : ""}>Mais procurados</option>
                 <option value="menor" ${state.sort === "menor" ? "selected" : ""}>Menor preço</option>
                 <option value="maior" ${state.sort === "maior" ? "selected" : ""}>Maior preço</option>
@@ -492,24 +522,24 @@
     const minY = (padT + (1 - (stats.min - minP) / rangeP) * plotH).toFixed(1);
 
     const xLabels = coords.map((c) =>
-      `<text x="${c.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6B655E" font-weight="600">${escapeHtml(c.label)}</text>`
+      `<text x="${c.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.65" font-weight="600">${escapeHtml(c.label)}</text>`
     ).join("");
 
     const circles = coords.map((c, idx) =>
-      `<circle class="chart-pt" data-idx="${idx}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5.5" fill="#C45C3E" stroke="#FFFFFF" stroke-width="2.5" style="cursor:pointer;"/>`
+      `<circle class="chart-pt" data-idx="${idx}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5.5" fill="var(--deal)" stroke="var(--surface)" stroke-width="2.5" style="cursor:pointer;"/>`
     ).join("");
 
     return `
       <div class="chart-wrap" id="chart-wrap">
         <div class="chart-tooltip" id="chart-tooltip"></div>
         <svg viewBox="0 0 ${W} ${H}" class="chart-svg" id="chart-svg">
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#E6DFD3" stroke-width="1"/>
-          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#E6DFD3" stroke-width="1"/>
-          <line x1="${padL}" y1="${minY}" x2="${W - padR}" y2="${minY}" stroke="#2E6F4E" stroke-width="1.5" stroke-dasharray="5 4"/>
-          <text x="${padL - 10}" y="${Number(minY) + 4}" text-anchor="end" font-size="11" fill="#2E6F4E" font-weight="700">${formatBRL(stats.min)}</text>
-          <text x="${padL - 10}" y="${padT + 8}" text-anchor="end" font-size="11" fill="#6B655E" font-weight="600">${formatBRL(stats.max)}</text>
-          <path d="${d}" fill="none" stroke="#C45C3E" stroke-width="3" stroke-linejoin="round"/>
-          <line id="chart-crosshair" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#1F1D1A" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--border)" stroke-width="1"/>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1"/>
+          <line x1="${padL}" y1="${minY}" x2="${W - padR}" y2="${minY}" stroke="var(--save)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="${padL - 10}" y="${Number(minY) + 4}" text-anchor="end" font-size="11" fill="var(--save)" font-weight="700">${formatBRL(stats.min)}</text>
+          <text x="${padL - 10}" y="${padT + 8}" text-anchor="end" font-size="11" fill="currentColor" opacity="0.65" font-weight="600">${formatBRL(stats.max)}</text>
+          <path d="${d}" fill="none" stroke="var(--deal)" stroke-width="3" stroke-linejoin="round"/>
+          <line id="chart-crosshair" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
           ${xLabels}
           ${circles}
         </svg>
@@ -527,7 +557,7 @@
       $app.innerHTML = `
         ${renderCompactSearch()}
         <main class="main-area"><div class="wrap">
-          <div class="painel-box">
+          <div class="historico-box">
             <h1>Oferta não encontrada</h1>
             <p>Este produto não está no catálogo monitorado.</p>
             <a href="#/" class="btn">Voltar às ofertas</a>
@@ -569,13 +599,13 @@
                 <span class="detalhe-preco">${formatBRL(product.price)}</span>
                 ${stats.avg > product.price ? `<span class="oferta-preco-antigo">${formatBRL(stats.avg)}</span>` : ""}
               </div>
+              ${stats.savings > 0 ? `<div class="economia-linha">Economia de ${formatBRL(stats.savings)} em relação à média</div>` : ""}
               <div class="detalhe-coleta">
                 Atualizado em ${escapeHtml(product.collectedAt || "hoje")} · ${window.PortalLinks.storeLabel(product)}
-                ${product.asin ? `· ASIN: <code>${escapeHtml(product.asin)}</code>` : ""}
                 · ★ ${product.rating}% · ${product.sold} pedidos
               </div>
               <div class="detalhe-cta-box">
-                <a href="${window.PortalLinks.buyUrl(product)}" target="_blank" rel="sponsored nofollow noopener" class="btn">
+                <a href="${window.PortalLinks.buyUrl(product)}" target="_blank" rel="sponsored nofollow noopener" class="btn btn-deal">
                   Comprar ${product.store === "mercadolivre" ? "no Mercado Livre" : "na Amazon"} ↗
                 </a>
                 <a href="${product.store === "mercadolivre" ? window.PortalLinks.mlSearchUrl(product.title) : window.PortalLinks.searchUrl(product.title)}" target="_blank" rel="sponsored nofollow noopener" class="btn btn-outline">
@@ -597,8 +627,8 @@
                 <div class="regua-marcador hoje" style="left:${stats.todayPosPct}%" title="Hoje: ${formatBRL(product.price)}"></div>
               </div>
               <div class="regua-legenda">
-                <span>● Média do período: <strong>${formatBRL(stats.avg)}</strong></span>
-                <span style="color:var(--accent);">● Preço de hoje: <strong>${formatBRL(product.price)}</strong></span>
+                <span>● Média do mercado: <strong>${formatBRL(stats.avg)}</strong></span>
+                <span style="color:var(--deal);">● Preço de hoje: <strong>${formatBRL(product.price)}</strong></span>
               </div>
             </div>
 
@@ -743,7 +773,7 @@
           <div class="section-header">
             <div>
               <h1>Mobiliar Casa</h1>
-              <p class="sub-contador">Planeje os móveis e eletrodomésticos do seu lar com cálculo de orçamento e verificação de voltagem.</p>
+              <p class="sub-contador">Monte sua lista de móveis e eletrodomésticos com orçamento em tempo real e verificação de voltagem.</p>
             </div>
           </div>
 
@@ -751,12 +781,12 @@
             <div>${slotsHtml}</div>
             <aside class="pc-resumo">
               <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);">Orçamento estimado</div>
-              <div style="font-family:var(--font-serif);font-size:2.2rem;font-weight:700;margin:6px 0 14px;">${formatBRL(total)}</div>
+              <div style="font-family:var(--font-serif);font-size:2.2rem;font-weight:600;margin:6px 0 14px;">${formatBRL(total)}</div>
               ${compatMessages.map((m) => `
                 <div class="alerta-compat ${m.ok ? "ok" : "erro"}">${escapeHtml(m.text)}</div>
               `).join("")}
               ${buyLinksHtml || `<p style="font-size:0.88rem;color:var(--ink-muted);">Selecione ao menos um item ao lado para gerar os links de compra.</p>`}
-              <button type="button" id="limpar-casa" class="btn btn-dark" style="width:100%;margin-top:8px;">Limpar lista</button>
+              <button type="button" id="limpar-casa" class="btn" style="width:100%;margin-top:8px;">Limpar lista</button>
             </aside>
           </div>
         </div>
@@ -780,186 +810,6 @@
     }
   }
 
-  function renderAdmin() {
-    setActiveNav("admin");
-    const currentTag = window.PortalLinks.getTag();
-    const currentMlEtiqueta = window.PortalLinks.getMlEtiqueta();
-    const currentMlTool = window.PortalLinks.getMlTool();
-    const currentName = window.PortalLinks.getSiteName();
-
-    $app.innerHTML = `
-      <main class="main-area">
-        <div class="wrap">
-          <div class="section-header">
-            <div>
-              <h1>Configurações &amp; Tags de Afiliado</h1>
-              <p class="sub-contador">Gerencie sua identidade, tags da Amazon e Mercado Livre e adicione novos produtos ao catálogo.</p>
-            </div>
-          </div>
-
-          <div class="pc-grid">
-            <section class="painel-box">
-              <h2 style="font-family:var(--font-serif);margin-top:0;">1. Identidade e Tags</h2>
-              <form id="form-config">
-                <div class="form-campo">
-                  <label for="cfg-name">Nome do Portal</label>
-                  <input id="cfg-name" type="text" value="${escapeHtml(currentName)}" required>
-                </div>
-                <div class="form-campo">
-                  <label for="cfg-tag">Tag de Associado Amazon Brasil</label>
-                  <input id="cfg-tag" type="text" value="${escapeHtml(currentTag)}" required>
-                </div>
-                <div class="form-campo">
-                  <label for="cfg-ml-etiqueta">Mercado Livre · Etiqueta (<code>matt_word</code>)</label>
-                  <input id="cfg-ml-etiqueta" type="text" value="${escapeHtml(currentMlEtiqueta)}" placeholder="Ex: costalucas">
-                </div>
-                <div class="form-campo">
-                  <label for="cfg-ml-tool">Mercado Livre · Código da Ferramenta (<code>matt_tool</code>)</label>
-                  <input id="cfg-ml-tool" type="text" value="${escapeHtml(currentMlTool)}" placeholder="Ex: 12345678">
-                </div>
-                <button type="submit" class="btn">Salvar configurações</button>
-                <span id="cfg-status" style="margin-left:10px;font-weight:700;color:var(--sage);"></span>
-              </form>
-            </section>
-
-            <section class="painel-box">
-              <h2 style="font-family:var(--font-serif);margin-top:0;">2. Gerador de Link Rápido</h2>
-              <div class="form-campo">
-                <label for="quick-store">Loja</label>
-                <select id="quick-store">
-                  <option value="amazon">Amazon Brasil</option>
-                  <option value="mercadolivre">Mercado Livre</option>
-                </select>
-              </div>
-              <div class="form-campo">
-                <label for="quick-asin">ASIN, URL ou termo de busca</label>
-                <input id="quick-asin" type="text" placeholder="Ex: B0FVMH1K2Y ou geladeira frost free">
-              </div>
-              <button type="button" id="btn-gen-link" class="btn btn-dark">Gerar Link</button>
-              <div id="gen-link-out" style="margin-top:12px;word-break:break-all;font-size:0.86rem;font-weight:600;"></div>
-            </section>
-          </div>
-
-          <section class="painel-box">
-            <h2 style="font-family:var(--font-serif);margin-top:0;">3. Adicionar Produto ao Catálogo</h2>
-            <form id="form-add-prod">
-              <div class="form-campo">
-                <label for="prod-title">Título do Produto</label>
-                <input id="prod-title" type="text" placeholder="Ex: Cama Box Casal Ortobom Conjugada" required>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
-                <div class="form-campo">
-                  <label for="prod-store">Loja</label>
-                  <select id="prod-store">
-                    <option value="amazon">Amazon Brasil</option>
-                    <option value="mercadolivre">Mercado Livre</option>
-                  </select>
-                </div>
-                <div class="form-campo">
-                  <label for="prod-asin">ASIN (Amazon) ou Link /sec/ (ML)</label>
-                  <input id="prod-asin" type="text" placeholder="Ex: B0FVMH1K2Y ou https://mercadolivre.com/sec/..." required>
-                </div>
-                <div class="form-campo">
-                  <label for="prod-price">Preço Atual (R$)</label>
-                  <input id="prod-price" type="number" step="0.01" placeholder="1299.90" required>
-                </div>
-                <div class="form-campo">
-                  <label for="prod-cat">Categoria</label>
-                  <select id="prod-cat">
-                    <option value="geladeiras|Geladeiras">Geladeiras</option>
-                    <option value="fogoes|Fogões">Fogões</option>
-                    <option value="lavanderia|Lavanderia">Lavanderia</option>
-                    <option value="micro-ondas|Micro-ondas">Micro-ondas</option>
-                    <option value="eletroportateis|Eletroportáteis">Eletroportáteis</option>
-                    <option value="sala|Sala de Estar">Sala de Estar</option>
-                    <option value="cozinha|Móveis de Cozinha">Móveis de Cozinha</option>
-                    <option value="quarto|Quarto">Quarto</option>
-                    <option value="organizacao|Organização">Organização</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-campo">
-                <label for="prod-img">URL da Imagem (direto da Amazon ou Mercado Livre)</label>
-                <input id="prod-img" type="url" placeholder="https://m.media-amazon.com/images/I/...">
-              </div>
-              <button type="submit" class="btn">Adicionar ao Catálogo</button>
-              <span id="prod-status" style="margin-left:10px;font-weight:700;color:var(--sage);"></span>
-            </form>
-          </section>
-        </div>
-      </main>
-    `;
-
-    document.getElementById("form-config").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const siteName = document.getElementById("cfg-name").value.trim();
-      const amazonTag = document.getElementById("cfg-tag").value.trim();
-      const mlEtiqueta = document.getElementById("cfg-ml-etiqueta").value.trim();
-      const mlTool = document.getElementById("cfg-ml-tool").value.trim();
-      localStorage.setItem(
-        window.PORTAL_CONFIG.storageKeyConfig,
-        JSON.stringify({ siteName, amazonTag, mlEtiqueta, mlTool })
-      );
-      renderHeaderMeta();
-      document.getElementById("cfg-status").textContent = "Salvo!";
-    });
-
-    document.getElementById("btn-gen-link").addEventListener("click", () => {
-      const store = document.getElementById("quick-store").value;
-      const val = document.getElementById("quick-asin").value.trim();
-      if (!val) return;
-      let url = "";
-      if (store === "mercadolivre") {
-        url = val.startsWith("http") ? window.PortalLinks.mlProductUrl({ affiliateUrl: val }) : window.PortalLinks.mlSearchUrl(val);
-      } else {
-        const isAsin = /^[A-Z0-9]{10}$/i.test(val);
-        url = isAsin ? window.PortalLinks.productUrl(val) : window.PortalLinks.searchUrl(val);
-      }
-      document.getElementById("gen-link-out").innerHTML = `<a href="${escapeHtml(url)}" target="_blank" rel="sponsored nofollow noopener" style="color:var(--accent);text-decoration:underline;">${escapeHtml(url)}</a>`;
-    });
-
-    document.getElementById("form-add-prod").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("prod-title").value.trim();
-      const store = document.getElementById("prod-store").value;
-      const refVal = document.getElementById("prod-asin").value.trim();
-      const price = Number(document.getElementById("prod-price").value);
-      const [categorySlug, category] = document.getElementById("prod-cat").value.split("|");
-      const imageUrl = document.getElementById("prod-img").value.trim();
-
-      const newProduct = {
-        id: Date.now(),
-        slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
-        title,
-        store,
-        category,
-        categorySlug,
-        asin: store === "amazon" ? refVal.toUpperCase() : "",
-        affiliateUrl: store === "mercadolivre" ? refVal : "",
-        price,
-        imageUrl: imageUrl || "",
-        rating: 95,
-        sold: 100,
-        addedAt: new Date().toISOString().slice(0, 10),
-        collectedAt: "Agora",
-        featured: true,
-        history: [
-          { date: "Anterior", label: "Média 30d", price: Number((price * 1.15).toFixed(2)) },
-          { date: "Hoje", label: "Hoje", price }
-        ]
-      };
-
-      let custom = [];
-      try {
-        custom = JSON.parse(localStorage.getItem(window.PORTAL_CONFIG.storageKeyCustomProducts) || "[]");
-      } catch (_) {}
-      custom.unshift(newProduct);
-      localStorage.setItem(window.PORTAL_CONFIG.storageKeyCustomProducts, JSON.stringify(custom));
-      document.getElementById("prod-status").textContent = "Produto adicionado!";
-      e.target.reset();
-    });
-  }
-
   function route() {
     renderHeaderMeta();
     const hash = location.hash || "#/";
@@ -972,13 +822,10 @@
       renderHouseBuilder();
       return;
     }
-    if (hash.startsWith("#/admin")) {
-      renderAdmin();
-      return;
-    }
     renderHome();
   }
 
+  initTheme();
   window.addEventListener("hashchange", route);
   route();
 })();
